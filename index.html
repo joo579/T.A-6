@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
+<title>Suivi de crédits — iPhone</title>
+<style>
+  :root{
+    --bg1:#071124;
+    --bg2:#0a1f33;
+    --accent:#4fc3f7;
+    --accent2:#7bdff6;
+    --muted:#b9d7e9;
+    --card:#102a45;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size:16px;
+  }
+  body{
+    margin:0;
+    background: linear-gradient(180deg,var(--bg1),var(--bg2));
+    color:#e7f6ff;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:70px; /* espace pour la nav bar fixe */
+  }
+  header{
+    padding:20px 16px;
+    background:rgba(0,0,0,0.15);
+    text-align:center;
+    border-bottom:1px solid rgba(255,255,255,0.05);
+  }
+  h1{margin:0;font-size:20px;font-weight:600;}
+  p.lead{margin:4px 0 0;color:var(--muted);font-size:14px;}
+
+  /* cards */
+  .grid{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    padding:16px;
+  }
+  .card{
+    background:var(--card);
+    padding:16px;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    font-size:16px;
+    cursor:pointer;
+    box-shadow:0 4px 14px rgba(0,0,0,0.4);
+    transition:transform 0.15s;
+  }
+  .card:active{ transform:scale(0.97); }
+  .icon{
+    font-size:24px;
+    color:var(--accent2);
+    flex-shrink:0;
+  }
+  .card h3{margin:0;font-size:17px;}
+  .card p{margin:4px 0 0;font-size:14px;color:var(--muted);}
+
+  /* sections */
+  .section{display:none;padding:16px;}
+  .section.active{display:block;}
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+  }
+  .btn{
+    padding:10px 16px;
+    border:none;
+    border-radius:8px;
+    background:var(--accent);
+    color:#01233a;
+    font-weight:600;
+    font-size:15px;
+  }
+  .btn.secondary{
+    background:transparent;
+    border:1px solid var(--accent);
+    color:var(--accent);
+  }
+  input{
+    width:100%;
+    padding:12px;
+    margin-bottom:12px;
+    border-radius:8px;
+    border:none;
+    font-size:16px;
+    background:rgba(255,255,255,0.05);
+    color:inherit;
+  }
+  table{width:100%;border-collapse:collapse;font-size:15px;}
+  th,td{padding:10px;border-bottom:1px solid rgba(255,255,255,0.05);}
+  th{color:var(--accent2);}
+  tr.total-row td{font-weight:600;color:var(--accent2);}
+
+  /* bottom nav bar */
+  .nav{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    background:rgba(0,0,0,0.85);
+    display:flex;
+    justify-content:space-around;
+    border-top:1px solid rgba(255,255,255,0.1);
+    padding:6px 0;
+  }
+  .nav button{
+    background:none;
+    border:none;
+    color:var(--muted);
+    font-size:12px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .nav button span{font-size:20px;margin-bottom:2px;}
+  .nav button.active{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Suivi de crédits</h1>
+  <p class="lead">Version iPhone — claire et simple</p>
+</header>
+
+<!-- Home -->
+<main id="homeView" class="grid">
+  <div class="card" data-target="addView"><div class="icon">＋</div><div><h3>Ajouter un crédit</h3><p>Enregistrer un nouveau</p></div></div>
+  <div class="card" data-target="listView"><div class="icon">📋</div><div><h3>Liste</h3><p>Voir & supprimer</p></div></div>
+  <div class="card" data-target="summaryView"><div class="icon">📈</div><div><h3>Résumé</h3><p>Total, moyenne</p></div></div>
+  <div class="card" data-target="settingsView"><div class="icon">⚙️</div><div><h3>Paramètres</h3><p>Exporter / importer</p></div></div>
+</main>
+
+<!-- Add -->
+<section id="addView" class="section">
+  <div class="topbar"><h3>Ajouter un crédit</h3><button class="btn secondary" data-back>Retour</button></div>
+  <input id="name" placeholder="Nom" />
+  <input id="amount" type="number" step="0.01" placeholder="Montant (€)" />
+  <input id="date" type="date" />
+  <input id="notes" placeholder="Notes" />
+  <button id="saveBtn" class="btn">Enregistrer</button>
+</section>
+
+<!-- List -->
+<section id="listView" class="section">
+  <div class="topbar"><h3>Liste des crédits</h3><button class="btn secondary" data-back>Retour</button></div>
+  <table><thead><tr><th>Nom</th><th>Montant</th><th></th></tr></thead><tbody id="creditsTable"></tbody>
+  <tfoot><tr class="total-row"><td>Total</td><td id="totalAmount">0,00 €</td><td></td></tr></tfoot></table>
+</section>
+
+<!-- Summary -->
+<section id="summaryView" class="section">
+  <div class="topbar"><h3>Résumé</h3><button class="btn secondary" data-back>Retour</button></div>
+  <p><strong>Nombre:</strong> <span id="countCredits">0</span></p>
+  <p><strong>Total:</strong> <span id="totalCredits">0,00 €</span></p>
+  <p><strong>Moyenne:</strong> <span id="avgCredits">0,00 €</span></p>
+</section>
+
+<!-- Settings -->
+<section id="settingsView" class="section">
+  <div class="topbar"><h3>Paramètres</h3><button class="btn secondary" data-back>Retour</button></div>
+  <button id="exportBtn" class="btn">Exporter</button>
+  <button id="importBtn" class="btn secondary">Importer</button>
+  <button id="clearBtn" class="btn secondary" style="margin-top:8px">Effacer tout</button>
+</section>
+
+<!-- Bottom Nav -->
+<nav class="nav">
+  <button data-target="homeView" class="active"><span>🏠</span>Accueil</button>
+  <button data-target="addView"><span>＋</span>Ajouter</button>
+  <button data-target="listView"><span>📋</span>Liste</button>
+  <button data-target="summaryView"><span>📈</span>Résumé</button>
+</nav>
+
+<script>
+const sections = document.querySelectorAll('.section');
+const homeView = document.getElementById('homeView');
+const navBtns = document.querySelectorAll('.nav button');
+const backBtns = document.querySelectorAll('[data-back]');
+const cards = document.querySelectorAll('.card');
+const storageKey='creditsData';
+let credits=JSON.parse(localStorage.getItem(storageKey)||'[]');
+
+// Navigation
+function showView(id){
+  homeView.style.display = id==='homeView' ? 'flex' : 'none';
+  sections.forEach(s=>s.classList.remove('active'));
+  if(id!=='homeView') document.getElementById(id).classList.add('active');
+  navBtns.forEach(b=>b.classList.toggle('active', b.dataset.target===id));
+}
+navBtns.forEach(b=>b.onclick=()=>showView(b.dataset.target));
+cards.forEach(c=>c.onclick=()=>showView(c.dataset.target));
+backBtns.forEach(b=>b.onclick=()=>showView('homeView'));
+
+// Add
+document.getElementById('saveBtn').onclick=()=>{
+  const n=document.getElementById('name').value.trim();
+  const a=parseFloat(document.getElementById('amount').value);
+  const d=document.getElementById('date').value;
+  const notes=document.getElementById('notes').value.trim();
+  if(!n||isNaN(a)||!d){alert('Remplis tous les champs');return;}
+  credits.push({id:Date.now(),name:n,amount:a,date:d,notes});
+  localStorage.setItem(storageKey,JSON.stringify(credits));
+  renderList(); renderSummary();
+  showView('homeView');
+};
+
+// List
+function renderList(){
+  const tb=document.getElementById('creditsTable');
+  tb.innerHTML='';
+  let total=0;
+  credits.forEach(c=>{
+    total+=c.amount;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${c.name}</td><td>${c.amount.toFixed(2)} €</td>
+      <td><button onclick="delCredit(${c.id})">❌</button></td>`;
+    tb.appendChild(tr);
+  });
+  document.getElementById('totalAmount').textContent=total.toFixed(2)+' €';
+}
+function delCredit(id){
+  credits=credits.filter(c=>c.id!==id);
+  localStorage.setItem(storageKey,JSON.stringify(credits));
+  renderList(); renderSummary();
+}
+
+// Summary
+function renderSummary(){
+  const total=credits.reduce((s,c)=>s+c.amount,0);
+  document.getElementById('countCredits').textContent=credits.length;
+  document.getElementById('totalCredits').textContent=total.toFixed(2)+' €';
+  document.getElementById('avgCredits').textContent=credits.length?(total/credits.length).toFixed(2)+' €':'0,00 €';
+}
+
+// Export/Import/Clear
+document.getElementById('exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(credits)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='credits.json'; a.click();
+};
+document.getElementById('importBtn').onclick=()=>{
+  const inp=document.createElement('input');
+  inp.type='file'; inp.accept='.json';
+  inp.onchange=e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{credits=JSON.parse(r.result);localStorage.setItem(storageKey,JSON.stringify(credits));renderList();renderSummary();};
+    r.readAsText(f);
+  };
+  inp.click();
+};
+document.getElementById('clearBtn').onclick=()=>{
+  if(confirm('Tout effacer ?')){
+    credits=[];localStorage.removeItem(storageKey);
+    renderList();renderSummary();
+  }
+};
+
+// Init
+renderList(); renderSummary();
+</script>
+</body>
+</html>
